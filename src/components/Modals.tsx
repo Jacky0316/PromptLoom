@@ -28,8 +28,11 @@ export function CommandPaletteModal({
   const [query, setQuery] = useState('');
 
   useEffect(() => {
+    if (open) setQuery('');
+  }, [open]);
+
+  useEffect(() => {
     if (!open) return;
-    setQuery('');
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
@@ -166,14 +169,17 @@ export function ProjectModal({ open, mode, initialName = '', onClose, onSubmit }
   const [name, setName] = useState(initialName);
 
   useEffect(() => {
+    if (open) setName(initialName);
+  }, [open, initialName]);
+
+  useEffect(() => {
     if (!open) return;
-    setName(initialName);
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [open, initialName, onClose]);
+  }, [open, onClose]);
 
   if (!open) return null;
 
@@ -215,6 +221,7 @@ export function ProjectModal({ open, mode, initialName = '', onClose, onSubmit }
             <input
               autoFocus
               type="text"
+              maxLength={80}
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="例如：AI 短剧分镜工坊"
@@ -256,12 +263,22 @@ export function ProjectModal({ open, mode, initialName = '', onClose, onSubmit }
 interface TrashModalProps {
   open: boolean;
   deletedPrompts: Prompt[];
+  deletedSnippets: Snippet[];
   onClose: () => void;
-  onRestore: (promptId: string) => void;
-  onPurge: (promptId: string) => void;
+  onRestorePrompt: (promptId: string) => void;
+  onPurgePrompt: (promptId: string) => void;
+  onRestoreSnippet: (snippetId: string) => void;
 }
 
-export function TrashModal({ open, deletedPrompts, onClose, onRestore, onPurge }: TrashModalProps) {
+export function TrashModal({
+  open,
+  deletedPrompts,
+  deletedSnippets,
+  onClose,
+  onRestorePrompt,
+  onPurgePrompt,
+  onRestoreSnippet
+}: TrashModalProps) {
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -272,6 +289,8 @@ export function TrashModal({ open, deletedPrompts, onClose, onRestore, onPurge }
   }, [open, onClose]);
 
   if (!open) return null;
+
+  const totalCount = deletedPrompts.length + deletedSnippets.length;
 
   return (
     <div
@@ -293,34 +312,76 @@ export function TrashModal({ open, deletedPrompts, onClose, onRestore, onPurge }
           className="px-4 py-3.5 border-b flex items-center justify-between font-bold text-sm"
           style={{ borderColor: 'var(--border)' }}
         >
-          <span>回收站（{deletedPrompts.length}）</span>
+          <span>回收站（{totalCount}）</span>
           <button type="button" onClick={onClose} className="cursor-pointer text-xs px-1.5 py-0.5">
             ✕
           </button>
         </div>
         <div className="p-4 overflow-y-auto flex-1 space-y-2">
-          {deletedPrompts.length === 0 ? (
+          {totalCount === 0 ? (
             <div className="py-10 text-center text-xs" style={{ color: 'var(--text-muted)' }}>
               回收站为空
             </div>
           ) : (
-            deletedPrompts.map((p) => (
-              <div
-                key={p.id}
-                className="rounded-lg border px-3.5 py-2.5 flex items-center justify-between gap-3"
-                style={{ background: 'var(--bg-list)', borderColor: 'var(--border)' }}
-              >
-                <div className="min-w-0">
-                  <div className="font-semibold text-[13.5px] truncate">{p.name}</div>
-                  <div className="text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
-                    删除于 {p.deletedAt ? formatRelativeTime(p.deletedAt) : '—'}
+            <>
+              {deletedPrompts.map((p) => (
+                <div
+                  key={p.id}
+                  className="rounded-lg border px-3.5 py-2.5 flex items-center justify-between gap-3"
+                  style={{ background: 'var(--bg-list)', borderColor: 'var(--border)' }}
+                >
+                  <div className="min-w-0">
+                    <div className="font-semibold text-[13.5px] truncate">{p.name}</div>
+                    <div className="text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+                      提示词 · 删除于 {p.deletedAt ? formatRelativeTime(p.deletedAt) : '—'}
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => onRestorePrompt(p.id)}
+                      className="px-2.5 py-1 rounded border text-xs font-medium cursor-pointer"
+                      style={{
+                        background: 'var(--bg-canvas)',
+                        borderColor: 'var(--accent-border)',
+                        color: 'var(--accent)'
+                      }}
+                    >
+                      还原
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onPurgePrompt(p.id)}
+                      className="px-2.5 py-1 rounded border text-xs cursor-pointer"
+                      style={{
+                        background: 'var(--tok-err-bg)',
+                        borderColor: 'transparent',
+                        color: 'var(--tok-err-text)'
+                      }}
+                    >
+                      彻底删除
+                    </button>
                   </div>
                 </div>
-                <div className="flex items-center gap-1.5 shrink-0">
+              ))}
+              {deletedSnippets.map((s) => (
+                <div
+                  key={s.id}
+                  className="rounded-lg border px-3.5 py-2.5 flex items-center justify-between gap-3"
+                  style={{ background: 'var(--bg-list)', borderColor: 'var(--border)' }}
+                >
+                  <div className="min-w-0">
+                    <div className="font-mono-code font-semibold text-[13px] truncate">
+                      {`{{@${s.key}}}`}
+                    </div>
+                    <div className="text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+                      公共片段 · 删除于 {s.deletedAt ? formatRelativeTime(s.deletedAt) : '—'}
+                    </div>
+                  </div>
                   <button
                     type="button"
-                    onClick={() => onRestore(p.id)}
-                    className="px-2.5 py-1 rounded border text-xs font-medium cursor-pointer"
+                    onClick={() => onRestoreSnippet(s.id)}
+                    className="px-2.5 py-1 rounded border text-xs font-medium cursor-pointer shrink-0"
                     style={{
                       background: 'var(--bg-canvas)',
                       borderColor: 'var(--accent-border)',
@@ -329,21 +390,9 @@ export function TrashModal({ open, deletedPrompts, onClose, onRestore, onPurge }
                   >
                     还原
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => onPurge(p.id)}
-                    className="px-2.5 py-1 rounded border text-xs cursor-pointer"
-                    style={{
-                      background: 'var(--tok-err-bg)',
-                      borderColor: 'transparent',
-                      color: 'var(--tok-err-text)'
-                    }}
-                  >
-                    彻底删除
-                  </button>
                 </div>
-              </div>
-            ))
+              ))}
+            </>
           )}
         </div>
       </div>

@@ -5,7 +5,14 @@ import {
   type CompletionResult
 } from '@codemirror/autocomplete';
 import { MergeView } from '@codemirror/merge';
-import { EditorState, type Extension, RangeSetBuilder, StateEffect, StateField } from '@codemirror/state';
+import {
+  Annotation,
+  EditorState,
+  type Extension,
+  RangeSetBuilder,
+  StateEffect,
+  StateField
+} from '@codemirror/state';
 import {
   Decoration,
   type DecorationSet,
@@ -22,6 +29,7 @@ export interface SnippetOption {
 }
 
 export const setFocusVarEffect = StateEffect.define<string | null>();
+export const externalSyncAnnotation = Annotation.define<boolean>();
 
 const focusVarField = StateField.define<string | null>({
   create: () => null,
@@ -226,7 +234,13 @@ export function createPromptLoomEditorExtensions(opts: {
     const cb = opts.onChange;
     exts.push(
       EditorView.updateListener.of((u) => {
-        if (u.docChanged) cb(u.state.doc.toString());
+        if (!u.docChanged) return;
+        const isExternalOnly =
+          u.transactions.length > 0 &&
+          u.transactions.every((tr) => tr.annotation(externalSyncAnnotation) === true);
+        if (!isExternalOnly) {
+          cb(u.state.doc.toString());
+        }
       })
     );
   }

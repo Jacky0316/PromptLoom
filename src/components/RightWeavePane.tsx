@@ -1,8 +1,10 @@
-import { useState } from 'react';
-import type { Prompt, PromptVersion, VariableMeta } from '../core/schema';
+import { useEffect, useState } from 'react';
+import type { Prompt, PromptVersion, Snippet, VariableMeta } from '../core/schema';
+import { detectVersionDrift, type VersionDriftItem } from '../core/snippetEngine';
 import {
   type ExpansionResult,
   type ExtractedVariable,
+  formatRelativeTime,
   renderWithExamples
 } from '../core/tokens';
 import { type RightTab } from '../store/uiStore';
@@ -15,9 +17,14 @@ interface RightWeavePaneProps {
   activeVars: ExtractedVariable[];
   difyRefs: string[];
   versions: PromptVersion[];
+  projectSnippets: Snippet[];
   onFocusVar: (name: string | null) => void;
   onUpdateVarMeta: (name: string, patch: Partial<Pick<VariableMeta, 'label' | 'source' | 'example'>>) => void;
   onRemoveUnusedVar: (name: string) => void;
+  onSetLiveVersion: (versionId: string) => Promise<void>;
+  onCopyFrozenVersion: (version: PromptVersion) => Promise<void>;
+  onDiffVersion: (versionId: string) => void;
+  onRollbackVersion: (version: PromptVersion) => Promise<void>;
 }
 
 export function RightWeavePane({
@@ -28,11 +35,33 @@ export function RightWeavePane({
   activeVars,
   difyRefs,
   versions,
+  projectSnippets,
   onFocusVar,
   onUpdateVarMeta,
-  onRemoveUnusedVar
+  onRemoveUnusedVar,
+  onSetLiveVersion,
+  onCopyFrozenVersion,
+  onDiffVersion,
+  onRollbackVersion
 }: RightWeavePaneProps) {
   const [showUnused, setShowUnused] = useState(false);
+  const [liveDrifts, setLiveDrifts] = useState<VersionDriftItem[]>([]);
+
+  const liveVersion = versions.find((v) => v.id === prompt.liveVersionId) ?? null;
+
+  useEffect(() => {
+    let cancelled = false;
+    if (!liveVersion) {
+      setLiveDrifts([]);
+      return;
+    }
+    void detectVersionDrift(liveVersion, projectSnippets).then((res) => {
+      if (!cancelled) setLiveDrifts(res);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [liveVersion, projectSnippets]);
 
   const activeNameSet = new Set(activeVars.map((v) => v.name));
   const unusedNames = Object.keys(prompt.variables).filter((k) => !activeNameSet.has(k));
@@ -300,13 +329,125 @@ export function RightWeavePane({
         )}
 
         {activeTab === 'versions' && (
-          <div className="py-10 text-center space-y-2">
-            <div className="text-sm font-semibold" style={{ color: 'var(--text-secondary)' }}>
-              尚无已发布版本
-            </div>
-            <div className="text-xs" style={{ color: 'var(--text-muted)' }}>
-              不可变快照发布、线上标记与并排 Diff 将在 M3 阶段完整接入
-            </div>
+          <div className="space-y-3">
+            {liveVersion && liveDrifts.length > 0 && (
+              <div
+                id="versionDriftBanner"
+                className="rounded-lg border px-3 py-2.5 text-xs leading-relaxed"
+                style={{
+                  background: 'var(--warn-bg)',
+                  borderColor: 'var(--warn-border)',
+                  color: 'var(--warn-text)'
+                }}
+              >
+                <strong>片段漂移提醒</strong>：线上版{' '}
+                <code className="font-mono-code">v{liveVersion.versionNo}</code> 冻结的片段{' '}
+                {liveDrifts.map((d) => `{{@${d.key}}}`).join('、')}{' '}
+                {liveDrifts.some((d) => d.reason === 'deleted') ? '已变更或删除' : '已有更新'}
+                。线上快照不受影响，如需生效请发布新版本。
+              </div>
+            )}
+
+            {versions.length === 0 ? (
+              <div className="py-10 text-center space-y-1.5">
+                <div className="text-sm font-semibold" style={{ color: 'var(--text-secondary)' }}>
+                  尚无已发布版本
+                </div>
+                <div className="text-xs" style={{ color: 'var(--text-muted)' }}>
+                  点击顶栏「发布 v{prompt.nextVersionNo}」冻结当前草稿与嵌套片段快照
+                </div>
+              </div>
+            ) : (
+              versions.map((ver) => {
+                const isLive = ver.id === prompt.liveVersionId;
+                return (
+                  <div
+                    key={ver.id}
+                    className="rounded-lg border p-3.5 space-y-2.5"
+                    style={{ background: 'var(--bg-list)', borderColor: 'var(--border)' }}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <strong className="font-mono-code text-sm">v{ver.versionNo}</strong>
+                        {isLive && (
+                          <span
+                            className="px-1.5 py-0.5 rounded text-[11px] font-semibold"
+                            style={{ background: 'var(--live-bg)', color: 'var(--live-text)' }}
+                          >
+                            线上在用
+                          </span>
+                        )}
+                      </div>
+                      <span className="text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+                        {formatRelativeTime(ver.createdAt)}
+                      </span>
+                    </div>
+                    <div className="text-xs" style={{ color: 'var(--text-secondary)' }}>
+                      {ver.note}
+                    </div>
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <button
+                        type="button"
+                        onClick={() => void onSetLiveVersion(ver.id)}
+                        className="px-2.5 py-1 rounded border text-[11.5px] cursor-pointer"
+                        style={
+                          isLive
+                            ? {
+                                background: 'var(--live-bg)',
+                                borderColor: 'var(--live-text)',
+                                color: 'var(--live-text)',
+                                fontWeight: 600
+                              }
+                            : {
+                                background: 'var(--bg-canvas)',
+                                borderColor: 'var(--border)',
+                                color: 'var(--text-secondary)'
+                              }
+                        }
+                      >
+                        {isLive ? '✓ 线上中' : '设为线上'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void onCopyFrozenVersion(ver)}
+                        className="px-2.5 py-1 rounded border text-[11.5px] cursor-pointer"
+                        style={{
+                          background: 'var(--bg-canvas)',
+                          borderColor: 'var(--border)',
+                          color: 'var(--text-secondary)'
+                        }}
+                      >
+                        复制冻结版
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onDiffVersion(ver.id)}
+                        className="px-2.5 py-1 rounded border text-[11.5px] cursor-pointer"
+                        style={{
+                          background: 'var(--bg-canvas)',
+                          borderColor: 'var(--border)',
+                          color: 'var(--text-secondary)'
+                        }}
+                      >
+                        对比草稿
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void onRollbackVersion(ver)}
+                        className="px-2.5 py-1 rounded border text-[11.5px] cursor-pointer"
+                        style={{
+                          background: 'var(--bg-canvas)',
+                          borderColor: 'var(--border)',
+                          color: 'var(--text-secondary)'
+                        }}
+                      >
+                        回滚到草稿
+                      </button>
+                    </div>
+                  </div>
+                );
+              })
+            )}
           </div>
         )}
       </div>

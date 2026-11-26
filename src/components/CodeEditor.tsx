@@ -3,6 +3,7 @@ import { EditorView } from '@codemirror/view';
 import { useEffect, useRef } from 'react';
 import {
   createPromptLoomEditorExtensions,
+  externalSyncAnnotation,
   setFocusVarEffect,
   type SnippetOption
 } from '../editor/promptLoomCm6';
@@ -53,7 +54,8 @@ export function CodeEditor({ docKey, value, snippets, focusVar, onChange }: Code
     const current = view.state.doc.toString();
     if (current !== value) {
       view.dispatch({
-        changes: { from: 0, to: current.length, insert: value }
+        changes: { from: 0, to: current.length, insert: value },
+        annotations: externalSyncAnnotation.of(true)
       });
     }
   }, [value]);
