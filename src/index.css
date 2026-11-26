@@ -1,0 +1,23 @@
+@import "tailwindcss";
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Clean merge view borders */
+.cm-mergeView {
+  border-top: 1px solid #e9f0fa;
+}
+.cm-mergeViewEditors {
+  display: flex;
+}
+.cm-mergeViewEditor {
+  flex: 1;
+  min-width: 0;
+}
