@@ -1,0 +1,325 @@
+/* PromptLoom — 5 Full-Surface Cohesive Color Palettes × Light & Dark Modes */
+
+:root {
+  /* Palette 1: Indigo Studio (靛蓝工坊) */
+  --bg-app: #FFFFFF;
+  --bg-rail: #F4F5FB;
+  --bg-list: #F9FAFE;
+  --bg-canvas: #FFFFFF;
+  --bg-elevated: #FFFFFF;
+  --bg-subtle: #ECEEF8;
+  --bg-hover: rgba(79, 70, 229, 0.055);
+  --border: #E1E4F2;
+  --border-soft: #ECEEF8;
+  --text-primary: #111526;
+  --text-secondary: #4B5370;
+  --text-muted: #848DA8;
+  --accent: #4F46E5;
+  --accent-hover: #4338CA;
+  --accent-contrast: #FFFFFF;
+  --accent-soft: rgba(79, 70, 229, 0.11);
+  --accent-border: rgba(79, 70, 229, 0.30);
+  --bg-active: rgba(79, 70, 229, 0.095);
+  --brand-grad: linear-gradient(135deg, #4F46E5, #6366F1);
+  --selection-bg: rgba(79, 70, 229, 0.20);
+  --live-bg: rgba(16, 185, 129, 0.12);
+  --live-text: #059669;
+  --draft-dot: #F59E0B;
+  --tok-snip-bg: rgba(79, 70, 229, 0.07);
+  --tok-snip-border: #4F46E5;
+  --tok-snip-text: #4338CA;
+  --tok-var-bg: rgba(2, 132, 199, 0.10);
+  --tok-var-text: #0369A1;
+  --tok-dify-bg: rgba(217, 119, 6, 0.11);
+  --tok-dify-text: #B45309;
+  --tok-err-bg: rgba(220, 38, 38, 0.12);
+  --tok-err-text: #DC2626;
+  --warn-bg: #FFFBEB;
+  --warn-border: #FDE68A;
+  --warn-text: #92400E;
+  --gutter-bg: #F8F9FD;
+  --shadow-sm: 0 1px 2px rgba(17, 21, 38, 0.05);
+  --shadow-card: 0 2px 6px rgba(17, 21, 38, 0.045);
+  --shadow-md: 0 16px 40px rgba(17, 21, 38, 0.14);
+}
+
+[data-theme="dark"] {
+  --bg-app: #0A0C14;
+  --bg-rail: #0E111B;
+  --bg-list: #111522;
+  --bg-canvas: #0C0F18;
+  --bg-elevated: #151A2A;
+  --bg-subtle: #1B2135;
+  --bg-hover: rgba(129, 140, 248, 0.08);
+  --border: rgba(165, 180, 252, 0.11);
+  --border-soft: rgba(165, 180, 252, 0.065);
+  --text-primary: #EEF2FF;
+  --text-secondary: #9CA6C4;
+  --text-muted: #677294;
+  --accent: #6366F1;
+  --accent-hover: #818CF8;
+  --accent-contrast: #FFFFFF;
+  --accent-soft: rgba(99, 102, 241, 0.18);
+  --accent-border: rgba(129, 140, 248, 0.38);
+  --bg-active: rgba(99, 102, 241, 0.17);
+  --brand-grad: linear-gradient(135deg, #6366F1, #818CF8);
+  --selection-bg: rgba(99, 102, 241, 0.30);
+  --live-bg: rgba(16, 185, 129, 0.15);
+  --live-text: #34D399;
+  --draft-dot: #FBBF24;
+  --tok-snip-bg: rgba(99, 102, 241, 0.13);
+  --tok-snip-border: #818CF8;
+  --tok-snip-text: #A5B4FC;
+  --tok-var-bg: rgba(56, 189, 248, 0.15);
+  --tok-var-text: #7DD3FC;
+  --tok-dify-bg: rgba(251, 191, 36, 0.15);
+  --tok-dify-text: #FCD34D;
+  --tok-err-bg: rgba(248, 113, 113, 0.20);
+  --tok-err-text: #FCA5A5;
+  --warn-bg: rgba(245, 158, 11, 0.11);
+  --warn-border: rgba(245, 158, 11, 0.30);
+  --warn-text: #FCD34D;
+  --gutter-bg: #090C14;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.45);
+  --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 20px 50px rgba(0, 0, 0, 0.65);
+}
+
+/* Palette 2: Cobalt Sky (星际钴蓝) */
+[data-palette="cobalt"] {
+  --bg-rail: #F2F7FD;
+  --bg-list: #F7FAFE;
+  --bg-subtle: #E8F1FC;
+  --bg-hover: rgba(37, 99, 235, 0.055);
+  --border: #DCE7F5;
+  --border-soft: #E9F0FA;
+  --text-primary: #0E1729;
+  --text-secondary: #445570;
+  --text-muted: #7F91AB;
+  --accent: #2563EB;
+  --accent-hover: #1D4ED8;
+  --accent-contrast: #FFFFFF;
+  --accent-soft: rgba(37, 99, 235, 0.10);
+  --accent-border: rgba(37, 99, 235, 0.30);
+  --bg-active: rgba(37, 99, 235, 0.09);
+  --brand-grad: linear-gradient(135deg, #2563EB, #0EA5E9);
+  --selection-bg: rgba(37, 99, 235, 0.20);
+  --tok-snip-bg: rgba(37, 99, 235, 0.068);
+  --tok-snip-border: #2563EB;
+  --tok-snip-text: #1D4ED8;
+  --tok-var-bg: rgba(124, 58, 237, 0.095);
+  --tok-var-text: #6D28D9;
+  --tok-dify-bg: rgba(217, 119, 6, 0.11);
+  --tok-dify-text: #B45309;
+  --gutter-bg: #F7FAFE;
+}
+[data-theme="dark"][data-palette="cobalt"] {
+  --bg-app: #080D16;
+  --bg-rail: #0C1320;
+  --bg-list: #0F1726;
+  --bg-canvas: #0A101B;
+  --bg-elevated: #141E30;
+  --bg-subtle: #19263D;
+  --bg-hover: rgba(59, 130, 246, 0.085);
+  --border: rgba(147, 197, 253, 0.11);
+  --border-soft: rgba(147, 197, 253, 0.065);
+  --text-primary: #EFF6FF;
+  --text-secondary: #96AAC7;
+  --text-muted: #627694;
+  --accent: #3B82F6;
+  --accent-hover: #60A5FA;
+  --accent-contrast: #FFFFFF;
+  --accent-soft: rgba(59, 130, 246, 0.18);
+  --accent-border: rgba(96, 165, 250, 0.38);
+  --bg-active: rgba(59, 130, 246, 0.16);
+  --brand-grad: linear-gradient(135deg, #3B82F6, #38BDF8);
+  --selection-bg: rgba(59, 130, 246, 0.30);
+  --tok-snip-bg: rgba(59, 130, 246, 0.13);
+  --tok-snip-border: #60A5FA;
+  --tok-snip-text: #93C5FD;
+  --tok-var-bg: rgba(167, 139, 250, 0.16);
+  --tok-var-text: #C4B5FD;
+  --tok-dify-bg: rgba(251, 191, 36, 0.15);
+  --tok-dify-text: #FCD34D;
+  --gutter-bg: #080E18;
+}
+
+/* Palette 3: Deep Teal (青黛织锦) */
+[data-palette="teal"] {
+  --bg-rail: #F2F8F7;
+  --bg-list: #F7FBFA;
+  --bg-subtle: #E6F2F0;
+  --bg-hover: rgba(15, 118, 110, 0.055);
+  --border: #D8E8E5;
+  --border-soft: #E7F2F0;
+  --text-primary: #0F2022;
+  --text-secondary: #435D60;
+  --text-muted: #7C9699;
+  --accent: #0F766E;
+  --accent-hover: #0D5F59;
+  --accent-contrast: #FFFFFF;
+  --accent-soft: rgba(15, 118, 110, 0.10);
+  --accent-border: rgba(15, 118, 110, 0.30);
+  --bg-active: rgba(15, 118, 110, 0.095);
+  --brand-grad: linear-gradient(135deg, #0F766E, #14B8A6);
+  --selection-bg: rgba(15, 118, 110, 0.20);
+  --tok-snip-bg: rgba(13, 148, 136, 0.08);
+  --tok-snip-border: #0F766E;
+  --tok-snip-text: #0F766E;
+  --tok-var-bg: rgba(79, 70, 229, 0.095);
+  --tok-var-text: #4338CA;
+  --tok-dify-bg: rgba(217, 119, 6, 0.11);
+  --tok-dify-text: #B45309;
+  --gutter-bg: #F6FBFA;
+}
+[data-theme="dark"][data-palette="teal"] {
+  --bg-app: #091112;
+  --bg-rail: #0D1618;
+  --bg-list: #101B1E;
+  --bg-canvas: #0B1315;
+  --bg-elevated: #142226;
+  --bg-subtle: #1A2C30;
+  --bg-hover: rgba(45, 212, 191, 0.08);
+  --border: rgba(94, 234, 212, 0.11);
+  --border-soft: rgba(94, 234, 212, 0.065);
+  --text-primary: #ECFDFB;
+  --text-secondary: #94B2B5;
+  --text-muted: #607E82;
+  --accent: #14B8A6;
+  --accent-hover: #2DD4BF;
+  --accent-contrast: #042F2E;
+  --accent-soft: rgba(20, 184, 166, 0.18);
+  --accent-border: rgba(45, 212, 191, 0.36);
+  --bg-active: rgba(20, 184, 166, 0.16);
+  --brand-grad: linear-gradient(135deg, #14B8A6, #2DD4BF);
+  --selection-bg: rgba(20, 184, 166, 0.28);
+  --tok-snip-bg: rgba(20, 184, 166, 0.13);
+  --tok-snip-border: #2DD4BF;
+  --tok-snip-text: #5EEAD4;
+  --tok-var-bg: rgba(129, 140, 248, 0.18);
+  --tok-var-text: #A5B4FC;
+  --tok-dify-bg: rgba(251, 191, 36, 0.15);
+  --tok-dify-text: #FCD34D;
+  --gutter-bg: #0A1214;
+}
+
+/* Palette 4: Monochrome Ink (石墨极简) */
+[data-palette="ink"] {
+  --bg-rail: #F4F4F5;
+  --bg-list: #FAFAFA;
+  --bg-subtle: #ECECEF;
+  --bg-hover: rgba(24, 24, 27, 0.048);
+  --border: #E4E4E7;
+  --border-soft: #EFEFF1;
+  --text-primary: #18181B;
+  --text-secondary: #52525B;
+  --text-muted: #8C8C96;
+  --accent: #18181B;
+  --accent-hover: #27272A;
+  --accent-contrast: #FFFFFF;
+  --accent-soft: rgba(24, 24, 27, 0.08);
+  --accent-border: rgba(24, 24, 27, 0.24);
+  --bg-active: rgba(24, 24, 27, 0.075);
+  --brand-grad: linear-gradient(135deg, #18181B, #3F3F46);
+  --selection-bg: rgba(24, 24, 27, 0.14);
+  --tok-snip-bg: #F4F4F6;
+  --tok-snip-border: #3F3F46;
+  --tok-snip-text: #27272A;
+  --tok-var-bg: rgba(51, 65, 85, 0.10);
+  --tok-var-text: #334155;
+  --tok-dify-bg: rgba(161, 98, 7, 0.10);
+  --tok-dify-text: #854D0E;
+  --gutter-bg: #FAFAFA;
+}
+[data-theme="dark"][data-palette="ink"] {
+  --bg-app: #09090B;
+  --bg-rail: #101013;
+  --bg-list: #131316;
+  --bg-canvas: #0C0C0E;
+  --bg-elevated: #18181C;
+  --bg-subtle: #202025;
+  --bg-hover: rgba(255, 255, 255, 0.06);
+  --border: rgba(255, 255, 255, 0.10);
+  --border-soft: rgba(255, 255, 255, 0.06);
+  --text-primary: #F4F4F5;
+  --text-secondary: #A1A1AA;
+  --text-muted: #71717A;
+  --accent: #E4E4E7;
+  --accent-hover: #FAFAFA;
+  --accent-contrast: #09090B;
+  --accent-soft: rgba(228, 228, 231, 0.13);
+  --accent-border: rgba(228, 228, 231, 0.28);
+  --bg-active: rgba(228, 228, 231, 0.11);
+  --brand-grad: linear-gradient(135deg, #E4E4E7, #A1A1AA);
+  --selection-bg: rgba(228, 228, 231, 0.22);
+  --tok-snip-bg: rgba(255, 255, 255, 0.06);
+  --tok-snip-border: #A1A1AA;
+  --tok-snip-text: #E4E4E7;
+  --tok-var-bg: rgba(148, 163, 184, 0.18);
+  --tok-var-text: #CBD5E1;
+  --tok-dify-bg: rgba(253, 224, 71, 0.13);
+  --tok-dify-text: #FDE68A;
+  --gutter-bg: #0A0A0C;
+}
+
+/* Palette 5: Warm Terracotta (赤陶暖铜) */
+[data-palette="terracotta"] {
+  --bg-app: #FFFDFB;
+  --bg-rail: #F5F0E9;
+  --bg-list: #FAF6F0;
+  --bg-canvas: #FFFDFB;
+  --bg-elevated: #FFFDFB;
+  --bg-subtle: #EFE8DE;
+  --bg-hover: rgba(196, 90, 50, 0.06);
+  --border: #E6DDD1;
+  --border-soft: #EFE8DF;
+  --text-primary: #1F1B17;
+  --text-secondary: #5E554B;
+  --text-muted: #91867A;
+  --accent: #C45A32;
+  --accent-hover: #A94A26;
+  --accent-contrast: #FFFFFF;
+  --accent-soft: rgba(196, 90, 50, 0.11);
+  --accent-border: rgba(196, 90, 50, 0.32);
+  --bg-active: rgba(196, 90, 50, 0.10);
+  --brand-grad: linear-gradient(135deg, #C45A32, #D97742);
+  --selection-bg: rgba(196, 90, 50, 0.20);
+  --tok-snip-bg: rgba(196, 90, 50, 0.075);
+  --tok-snip-border: #C45A32;
+  --tok-snip-text: #B04D27;
+  --tok-var-bg: rgba(15, 118, 110, 0.10);
+  --tok-var-text: #0F766E;
+  --tok-dify-bg: rgba(161, 98, 7, 0.11);
+  --tok-dify-text: #92400E;
+  --gutter-bg: #FAF6F0;
+}
+[data-theme="dark"][data-palette="terracotta"] {
+  --bg-app: #141210;
+  --bg-rail: #1A1714;
+  --bg-list: #1E1B17;
+  --bg-canvas: #171411;
+  --bg-elevated: #231F1B;
+  --bg-subtle: #2B2520;
+  --bg-hover: rgba(224, 120, 82, 0.09);
+  --border: rgba(236, 224, 210, 0.10);
+  --border-soft: rgba(236, 224, 210, 0.06);
+  --text-primary: #F2EBE3;
+  --text-secondary: #B5A89B;
+  --text-muted: #7E7266;
+  --accent: #E07852;
+  --accent-hover: #EB8E6B;
+  --accent-contrast: #1C0D07;
+  --accent-soft: rgba(224, 120, 82, 0.18);
+  --accent-border: rgba(224, 120, 82, 0.38);
+  --bg-active: rgba(224, 120, 82, 0.16);
+  --brand-grad: linear-gradient(135deg, #E07852, #F29C78);
+  --selection-bg: rgba(224, 120, 82, 0.28);
+  --tok-snip-bg: rgba(224, 120, 82, 0.13);
+  --tok-snip-border: #E07852;
+  --tok-snip-text: #F4A484;
+  --tok-var-bg: rgba(45, 212, 191, 0.15);
+  --tok-var-text: #5EEAD4;
+  --tok-dify-bg: rgba(251, 191, 36, 0.15);
+  --tok-dify-text: #FCD34D;
+  --gutter-bg: #15120F;
+}

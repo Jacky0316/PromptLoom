@@ -1,18 +1,97 @@
 @import "tailwindcss";
+@import "./styles/themes.css";
 
 * {
   box-sizing: border-box;
 }
 
-body {
+html {
+  height: 100%;
   margin: 0;
+  overflow: hidden;
+  font-size: 16px;
+}
+
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background-color: var(--bg-app);
+  color: var(--text-primary);
   font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: 13.5px;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
 
-/* Clean merge view borders */
+.font-mono-code {
+  font-family: "JetBrains Mono", "Cascadia Code", "SFMono-Regular", Consolas, "PingFang SC", monospace;
+}
+
+/* Hide scrollbars cleanly for horizontal chip strip */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Token inline pills inside preview */
+.pl-tok-var {
+  background: var(--tok-var-bg);
+  color: var(--tok-var-text);
+  border-radius: 4px;
+  padding: 1px 4px;
+}
+.pl-tok-dify {
+  background: var(--tok-dify-bg);
+  color: var(--tok-dify-text);
+  border-radius: 4px;
+  padding: 1px 4px;
+}
+.pl-tok-err {
+  background: var(--tok-err-bg);
+  color: var(--tok-err-text);
+  border-radius: 4px;
+  padding: 1px 4px;
+  text-decoration: wavy underline var(--tok-err-text);
+}
+.pl-thread-block {
+  display: block;
+  margin: 10px 0;
+  padding: 11px 14px;
+  border-left: 3px solid var(--tok-snip-border);
+  background: var(--tok-snip-bg);
+  border-radius: 0 8px 8px 0;
+}
+
+/* Mobile drawer transitions */
+@media (max-width: 820px) {
+  .pl-drawer {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 280px !important;
+    max-width: 85vw;
+    transform: translateX(-110%);
+    visibility: hidden;
+    pointer-events: none;
+    transition: transform 0.2s ease, visibility 0.2s ease;
+    z-index: 45;
+    box-shadow: var(--shadow-md);
+  }
+  .pl-drawer.pl-drawer-open {
+    transform: translateX(0);
+    visibility: visible;
+    pointer-events: auto;
+    opacity: 1 !important;
+  }
+}
+
 .cm-mergeView {
-  border-top: 1px solid #e9f0fa;
+  border-top: 1px solid var(--border-soft);
 }
 .cm-mergeViewEditors {
   display: flex;
