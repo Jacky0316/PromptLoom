@@ -271,13 +271,16 @@ export function App() {
     return map;
   }, [allDrafts]);
 
-  // Auto-select valid initial project, prompt, and snippet
+  // Auto-select valid initial project, prompt, and snippet (guarded with equality checks & stable store actions)
   useEffect(() => {
     if (!ready || locked || activeProjects.length === 0) return;
+    const store = useUiStore.getState();
     const validProject = activeProjects.find((p) => p.id === ui.selectedProjectId);
     if (!validProject) {
       const preferred = activeProjects.find((p) => !p.isInbox) ?? activeProjects[0]!;
-      ui.setSelectedProjectId(preferred.id);
+      if (ui.selectedProjectId !== preferred.id) {
+        store.setSelectedProjectId(preferred.id);
+      }
       return;
     }
     const projectPrompts = activePrompts.filter((p) => p.projectId === validProject.id);
@@ -289,15 +292,17 @@ export function App() {
       }
     }
     const validPrompt = projectPrompts.find((p) => p.id === ui.selectedPromptId);
-    if (!validPrompt) {
-      ui.setSelectedPromptId(projectPrompts[0]?.id ?? null);
+    const fallbackPromptId = projectPrompts[0]?.id ?? null;
+    if (!validPrompt && ui.selectedPromptId !== fallbackPromptId) {
+      store.setSelectedPromptId(fallbackPromptId);
     }
 
     const projSnips = activeSnippets.filter((s) => s.projectId === validProject.id);
-    if (!projSnips.some((s) => s.id === selectedSnippetId)) {
-      setSelectedSnippetId(projSnips[0]?.id ?? null);
+    const fallbackSnippetId = projSnips[0]?.id ?? null;
+    if (!projSnips.some((s) => s.id === selectedSnippetId) && selectedSnippetId !== fallbackSnippetId) {
+      setSelectedSnippetId(fallbackSnippetId);
     }
-  }, [ready, locked, activeProjects, activePrompts, activeSnippets, ui.selectedProjectId, ui.selectedPromptId, selectedSnippetId, ui]);
+  }, [ready, locked, activeProjects, activePrompts, activeSnippets, ui.selectedProjectId, ui.selectedPromptId, selectedSnippetId]);
 
   const currentProjectId = ui.selectedProjectId ?? SYSTEM_INBOX_ID;
   const currentPrompt = useMemo(
@@ -319,9 +324,9 @@ export function App() {
     if (pending) {
       pendingDraftRef.current = null;
       await saveDraftContent(pending.promptId, pending.content);
-      ui.setSaveStatus('saved');
+      useUiStore.getState().setSaveStatus('saved');
     }
-  }, [ui]);
+  }, []);
 
   useEffect(() => {
     const onPageHide = () => {
@@ -359,18 +364,18 @@ export function App() {
       setEditorText(nextText);
       if (!currentPromptId) return;
       pendingDraftRef.current = { promptId: currentPromptId, content: nextText };
-      ui.setSaveStatus('saving');
+      useUiStore.getState().setSaveStatus('saving');
       if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
       saveTimerRef.current = setTimeout(() => {
         const pending = pendingDraftRef.current;
         if (!pending) return;
         pendingDraftRef.current = null;
         void saveDraftContent(pending.promptId, pending.content).then(() => {
-          ui.setSaveStatus('saved');
+          useUiStore.getState().setSaveStatus('saved');
         });
       }, 400);
     },
-    [currentPromptId, ui]
+    [currentPromptId]
   );
 
   const projectSnippets = useMemo(
@@ -479,9 +484,9 @@ export function App() {
       setLastSyncSummary(summary);
 
       if (result.notices.length > 0) {
-        ui.showToast(result.notices[0]!);
+        useUiStore.getState().showToast(result.notices[0]!);
       } else {
-        ui.showToast(`GitHub 同步完成：${summary}`);
+        useUiStore.getState().showToast(`GitHub 同步完成：${summary}`);
       }
 
       if (result.conflicts.length > 0) {
@@ -489,11 +494,11 @@ export function App() {
         setShowConflictsModal(true);
       }
     } catch (err) {
-      ui.showToast(`同步失败：${err instanceof Error ? err.message : String(err)}`);
+      useUiStore.getState().showToast(`同步失败：${err instanceof Error ? err.message : String(err)}`);
     } finally {
       setSyncing(false);
     }
-  }, [flushPendingDraft, ui]);
+  }, [flushPendingDraft]);
 
   const handleResolveConflict = async (
     conflict: SyncConflict,

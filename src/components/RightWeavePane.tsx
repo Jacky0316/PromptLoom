@@ -52,7 +52,7 @@ export function RightWeavePane({
   useEffect(() => {
     let cancelled = false;
     if (!liveVersion) {
-      setLiveDrifts([]);
+      setLiveDrifts((prev) => (prev.length === 0 ? prev : []));
       return;
     }
     void detectVersionDrift(liveVersion, projectSnippets).then((res) => {
@@ -188,7 +188,9 @@ export function RightWeavePane({
               </div>
             ) : (
               activeVars.map((v) => {
-                const meta = prompt.variables[v.name];
+                const meta = Object.prototype.hasOwnProperty.call(prompt.variables, v.name)
+                  ? prompt.variables[v.name]
+                  : undefined;
                 return (
                   <div
                     key={v.name}

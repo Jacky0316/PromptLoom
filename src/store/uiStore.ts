@@ -94,6 +94,7 @@ export const useUiStore = create<UiState>((set, get) => ({
   mobDrawer: 'none',
 
   setTheme: (theme) => {
+    if (get().theme === theme) return;
     savePrefs({ theme });
     set({ theme });
   },
@@ -103,6 +104,7 @@ export const useUiStore = create<UiState>((set, get) => ({
     set({ theme: next });
   },
   setPalette: (palette) => {
+    if (get().palette === palette) return;
     savePrefs({ palette });
     set({ palette });
   },
@@ -112,24 +114,44 @@ export const useUiStore = create<UiState>((set, get) => ({
     set({ listOpen: next });
   },
   toggleSoloWrite: () => set((s) => ({ soloWrite: !s.soloWrite })),
-  setAssetTab: (assetTab) => set({ assetTab }),
-  setRightTab: (rightTab) => set({ rightTab }),
+  setAssetTab: (assetTab) => {
+    if (get().assetTab === assetTab) return;
+    set({ assetTab });
+  },
+  setRightTab: (rightTab) => {
+    if (get().rightTab === rightTab) return;
+    set({ rightTab });
+  },
   setSelectedProjectId: (selectedProjectId) => {
+    if (get().selectedProjectId === selectedProjectId) return;
     savePrefs({ selectedProjectId });
     set({ selectedProjectId });
   },
   setSelectedPromptId: (selectedPromptId) => {
+    if (get().selectedPromptId === selectedPromptId && get().focusVar === null) return;
     savePrefs({ selectedPromptId });
     set({ selectedPromptId, focusVar: null });
   },
-  setSearchQuery: (searchQuery) => set({ searchQuery }),
+  setSearchQuery: (searchQuery) => {
+    if (get().searchQuery === searchQuery) return;
+    set({ searchQuery });
+  },
   toggleOnlyLive: () => set((s) => ({ onlyLive: !s.onlyLive })),
-  setFocusVar: (focusVar) => set({ focusVar }),
-  setSaveStatus: (saveStatus) => set({ saveStatus }),
+  setFocusVar: (focusVar) => {
+    if (get().focusVar === focusVar) return;
+    set({ focusVar });
+  },
+  setSaveStatus: (saveStatus) => {
+    if (get().saveStatus === saveStatus) return;
+    set({ saveStatus });
+  },
   showToast: (msg) => {
     set({ toastMessage: msg });
     if (toastTimer) clearTimeout(toastTimer);
     toastTimer = setTimeout(() => set({ toastMessage: null }), 2400);
   },
-  setMobDrawer: (mobDrawer) => set({ mobDrawer })
+  setMobDrawer: (mobDrawer) => {
+    if (get().mobDrawer === mobDrawer) return;
+    set({ mobDrawer });
+  }
 }));

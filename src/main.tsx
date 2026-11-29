@@ -2,6 +2,7 @@ import { lazy, StrictMode, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
 import './index.css';
 import { App } from './App';
+import { ErrorBoundary } from './components/ErrorBoundary';
 
 const M0LabPage = lazy(() =>
   import('./m0/M0LabPage').then((m) => ({ default: m.M0LabPage }))
@@ -12,13 +13,15 @@ const isM0Lab =
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    {isM0Lab ? (
-      <Suspense fallback={null}>
-        <M0LabPage />
-      </Suspense>
-    ) : (
-      <App />
-    )}
+    <ErrorBoundary>
+      {isM0Lab ? (
+        <Suspense fallback={null}>
+          <M0LabPage />
+        </Suspense>
+      ) : (
+        <App />
+      )}
+    </ErrorBoundary>
   </StrictMode>
 );
 

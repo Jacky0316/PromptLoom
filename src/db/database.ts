@@ -77,6 +77,9 @@ export class PromptLoomDB extends Dexie {
       backups: 'id, entityKind, entityId, createdAt',
       syncMeta: 'key, updatedAt'
     });
+    this.on('versionchange', () => {
+      this.close();
+    });
   }
 }
 

@@ -54,7 +54,7 @@ export function estimateTokens(text: string): number {
 }
 
 export function buildSnippetMap(snippets: Snippet[]): Record<string, Snippet> {
-  const map: Record<string, Snippet> = {};
+  const map: Record<string, Snippet> = Object.create(null) as Record<string, Snippet>;
   for (const s of snippets) {
     if (!s.deletedAt) {
       map[s.key] = s;
@@ -175,7 +175,7 @@ export function renderWithExamples(
   const tokens = tokenizePromptTemplate(flattenedText);
   return tokens.map((tk) => {
     if (tk.type === 'var') {
-      const meta = varMeta[tk.name];
+      const meta = Object.prototype.hasOwnProperty.call(varMeta, tk.name) ? varMeta[tk.name] : undefined;
       if (meta && meta.example) {
         return { text: meta.example, substituted: true, varName: tk.name };
       }
